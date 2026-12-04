@@ -28,7 +28,7 @@ xPosts:
   - https://x.com/coach_katayama/status/2088370086998622400
   - https://x.com/coach_katayama/status/2087086058165129631
   - https://x.com/coach_katayama/status/2087086061843599409
-draft: true
+draft: false
 ---
 
 店長になると、スタッフとの1on1（1対1の面談）を任されることがあります。でも、いざ向き合うと、何を話せばいいのか迷います。
