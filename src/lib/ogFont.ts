@@ -4,19 +4,25 @@ export function pickFontUrl(css: string): string | null {
   return m ? m[1] : null;
 }
 
-/** 画像に出す文字だけを含む Noto Sans JP（太字）を取る。8秒で取れなければ諦める */
-export async function loadOgFont(text: string): Promise<ArrayBuffer | null> {
+/** Google Fonts の CSS の住所（使う文字だけに絞る） */
+export function googleFontCssUrl(family: string, weight: number, text: string): string {
+  const q = new URLSearchParams({ family: `${family}:wght@${weight}`, text });
+  return `https://fonts.googleapis.com/css2?${q.toString()}`;
+}
+
+/** 画像に出す文字だけを含む Google Fonts のフォントを取る。8秒で取れなければ諦める */
+export async function loadGoogleFont(family: string, weight: number, text: string): Promise<ArrayBuffer | null> {
   try {
-    const css = await (
-      await fetch(
-        `https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@900&text=${encodeURIComponent(text)}`,
-        { signal: AbortSignal.timeout(8000) }
-      )
-    ).text();
+    const css = await (await fetch(googleFontCssUrl(family, weight, text), { signal: AbortSignal.timeout(8000) })).text();
     const url = pickFontUrl(css);
     if (!url) return null;
     return await (await fetch(url, { signal: AbortSignal.timeout(8000) })).arrayBuffer();
   } catch {
     return null;
   }
+}
+
+/** 画像に出す文字だけを含む Noto Sans JP（太字）を取る */
+export function loadOgFont(text: string): Promise<ArrayBuffer | null> {
+  return loadGoogleFont("Noto Sans JP", 900, text);
 }
