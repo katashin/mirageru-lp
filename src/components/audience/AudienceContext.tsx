@@ -7,6 +7,7 @@ export type Audience = "business" | "katariai";
 
 export const AUDIENCE_TABS_ID = "audience-tabs";
 const KATARIAI_HASH = "#katariai";
+const BUSINESS_HASH = "#business";
 // replaceState では hashchange が起きないので、自分で知らせる
 const CHANGE_EVENT = "audiencechange";
 
@@ -18,7 +19,9 @@ type AudienceValue = {
 // provider が無いページ（現場ノートなど）では、いつも会社向け
 const AudienceCtx = createContext<AudienceValue>({ audience: "business", select: () => {} });
 
-// タブの状態は住所の末尾が決める：#katariai なら個人向け、それ以外（#pain など）は会社向け
+// タブの状態は住所の末尾が決める。
+// 何もない・#katariai なら個人向け（Xのプロフィールから来る人に、まずカタリアイを見せる）。
+// #business や #pain・#services など会社向けの欄を指すものは会社向け
 function subscribe(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
   window.addEventListener(CHANGE_EVENT, onChange);
@@ -27,15 +30,18 @@ function subscribe(onChange: () => void) {
     window.removeEventListener(CHANGE_EVENT, onChange);
   };
 }
-const getSnapshot = (): Audience => (window.location.hash === KATARIAI_HASH ? "katariai" : "business");
-// サーバーでつくる HTML は会社向け
-const getServerSnapshot = (): Audience => "business";
+export function audienceFromHash(hash: string): Audience {
+  return hash === "" || hash === "#" || hash === KATARIAI_HASH ? "katariai" : "business";
+}
+const getSnapshot = (): Audience => audienceFromHash(window.location.hash);
+// サーバーでつくる HTML は個人向け（住所の末尾はサーバーに届かないので、いちばん多い入口に合わせる）
+const getServerSnapshot = (): Audience => "katariai";
 
 export function AudienceProvider({ children }: { children: React.ReactNode }) {
   const audience = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const select = useCallback((next: Audience) => {
-    const url = window.location.pathname + window.location.search + (next === "katariai" ? KATARIAI_HASH : "");
+    const url = window.location.pathname + window.location.search + (next === "business" ? BUSINESS_HASH : "");
     window.history.replaceState(null, "", url);
     window.dispatchEvent(new Event(CHANGE_EVENT));
   }, []);

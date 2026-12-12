@@ -36,6 +36,26 @@ describe("タブに合わせて変わるボタン", () => {
     expect(screen.getByRole("link", { name: "LINEで無料相談" })).toHaveAttribute("href", LINE_URL);
   });
 
+  it("LPのトップを何もつけずに開くと、ヘッダーと下のバーはカタリアイの「無料面談」", () => {
+    render(
+      <AudienceProvider>
+        <Navbar />
+        <StickyLineBar />
+      </AudienceProvider>
+    );
+    expect(screen.getByRole("link", { name: "無料面談" })).toHaveAttribute("href", KATARIAI_LINE_URL);
+  });
+
+  it("会社向けのタブ（#business）では、会社向けの「無料相談」", () => {
+    window.history.replaceState(null, "", "/#business");
+    render(
+      <AudienceProvider>
+        <Navbar />
+      </AudienceProvider>
+    );
+    expect(screen.getByRole("link", { name: "無料相談" })).toHaveAttribute("href", LINE_URL);
+  });
+
   it("個人向けのタブでは「無料面談」がカタリアイのLINEへ。会社向けのリンクとLINEは出さない", () => {
     window.history.replaceState(null, "", "/#katariai");
     render(
