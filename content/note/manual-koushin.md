@@ -25,7 +25,7 @@ sources:
 xPosts:
   - https://x.com/coach_katayama/status/2112469119559774524
   - https://x.com/coach_katayama/status/2112469119857562111
-draft: true
+draft: false
 ---
 
 マニュアルの手順どおり、順番どおりにやった。それなのに、現場に行ったら順番が少しちがっていて、余計に時間がかかってしまった。
